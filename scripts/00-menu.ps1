@@ -35,7 +35,7 @@ while ($true) {
     Write-Host "==============================================" -ForegroundColor Cyan
     Write-Host "  1  Run PC preflight check (read-only)"
     Write-Host "  2  Inspect Linux image (partitions / FAT / DTB, read-only)"
-    Write-Host "  3  Write Linux image to USB drive (DESTRUCTIVE)"
+    Write-Host "  3  Write Linux image to USB drive (DESTRUCTIVE; or use balenaEtcher instead)"
     Write-Host "  4  List / switch DTB on the mounted USB boot partition"
     Write-Host "  5  Backup box partitions over adb (push / run / pull / verify)"
     Write-Host "  6  Serial monitor (TTL 115200 8N1, log to reports\)"

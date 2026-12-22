@@ -28,7 +28,7 @@
     uEnv.txt / dtb and picks it when it is the only candidate.
 
 .PARAMETER Dtb
-    DTB file name inside the dtb/ folder (e.g. meson8b-mxiii.dtb), or a full
+    DTB file name inside the dtb/ folder (e.g. meson8-minix-neo-x8.dtb), or a full
     path to a .dtb file. Omit it (with -List or alone) to just show candidates.
 
 .PARAMETER List
@@ -41,7 +41,7 @@
     powershell -ExecutionPolicy Bypass -File .\scripts\03b-set-dtb.ps1 -List
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File .\scripts\03b-set-dtb.ps1 -Dtb meson8b-mxiii.dtb -Apply
+    powershell -ExecutionPolicy Bypass -File .\scripts\03b-set-dtb.ps1 -Dtb meson8-minix-neo-x8.dtb -Apply
 
 .NOTES
     Project: M10-S802 Linux toolchain
@@ -56,10 +56,14 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+# Order matters: S802 = Meson8, S812 = Meson8m2, S805 = Meson8b.
+# meson8-minix-neo-x8 is the only mainline Meson8 (S802) board, so it goes
+# first; the meson8b-* files are S805 boards and only a fallback.
 $PreferredOrder = @(
+    "meson8-minix-neo-x8.dtb",
     "meson8b-mxiii.dtb",
-    "meson8b-mxiii-plus.dtb",
     "meson8m2-mxiii-plus.dtb",
+    "meson8b-mxiii-plus.dtb",
     "meson8b-mxq.dtb",
     "meson8b-ec100.dtb",
     "meson8b-odroidc1.dtb"
@@ -183,11 +187,12 @@ function Show-Candidates {
     $rows = @($Files | Sort-Object @{ Expression = { Get-DtbRank $_.Name } }, Name | ForEach-Object {
         $rank = Get-DtbRank $_.Name
         $note = ""
-        if ($_.Name -ieq "meson8b-mxiii.dtb") { $note = "preferred for S802 (MXIII)" }
-        elseif ($rank -eq 1) { $note = "S812 - try if MXIII fails" }
-        elseif ($rank -eq 2) { $note = "S812 MXIII Plus - first try for B860A images" }
-        elseif ($rank -eq 3) { $note = "S805 TV box - generic fallback" }
-        elseif ($rank -eq 4 -or $rank -eq 5) { $note = "S805 SBC fallback" }
+        if ($_.Name -ieq "meson8-minix-neo-x8.dtb") { $note = "PREFERRED: only mainline S802 (meson8) board" }
+        elseif ($_.Name -ieq "meson8b-mxiii.dtb") { $note = "S802 (old Aml-s812 naming)" }
+        elseif ($_.Name -ieq "meson8b-mxiii-plus.dtb") { $note = "MXIII Plus (old naming)" }
+        elseif ($_.Name -ieq "meson8m2-mxiii-plus.dtb") { $note = "S812 TV box - 2nd try" }
+        elseif ($_.Name -ieq "meson8b-mxq.dtb") { $note = "S805 TV box - fallback" }
+        elseif ($_.Name -ieq "meson8b-ec100.dtb" -or $_.Name -ieq "meson8b-odroidc1.dtb") { $note = "S805 SBC - fallback" }
         elseif ($rank -eq 90) { $note = "meson8b family" }
         elseif ($rank -eq 91) { $note = "older meson8 naming" }
         $cur = if ($_.Name -ieq $currentLeaf) { "<== CURRENT" } else { "" }

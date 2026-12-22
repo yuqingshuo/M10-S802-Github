@@ -39,13 +39,17 @@ cat /proc/cmdline
 
 ## 2. S802 可用 DTB 候选
 
-| 文件名（不同镜像命名可能略有差异） | 来源板 | 预期 |
+> 命名规律：S802 = **Meson8**（`meson8-*`），S812 = **Meson8m2**（`meson8m2-*`），S805 = **Meson8b**（`meson8b-*`）。
+
+| 文件名（主线 6.12 实际命名） | 来源板 | 预期 |
 |---|---|---|
-| `meson8b-mxiii.dtb` | Tronsmart MXIII（S802） | **首选**，最接近 M10 的公开 S802 设备树 |
-| `meson8b-mxiii-plus.dtb` | MXIII Plus（S812） | 可能启动，但外设/时钟可能不匹配 |
+| `meson8-minix-neo-x8.dtb` | Minix Neo X8（**S802 / meson8**） | **首选**，主线里唯一的 S802 设备树 |
+| `meson8m2-mxiii-plus.dtb` | MXIII Plus（S812 / meson8m2） | 次选，电视盒硬件接近但外设/时钟可能不匹配 |
+| `meson8b-mxq.dtb` | MXQ（S805 / meson8b）电视盒 | 兜底，外设可能缺 |
 | `meson8b-ec100.dtb` | Endless EC-100（S805） | 兜底，外设可能缺 |
 | `meson8b-odroidc1.dtb` | ODROID-C1（S805） | 兜底，外设可能缺 |
-| `meson8_mxiii.dtb`、`meson8_k200b_*.dtb`、`meson8m2_*.dtb` | 老版 Armbian 命名 | 老镜像里逐个试 |
+| `meson8b-mxiii.dtb`、`meson8b-mxiii-plus.dtb` | 老版 balbes150 Aml-s812 镜像命名（S802/S812） | 只在老镜像里有，见到可试 |
+| `meson8m2-b860a.dtb` | ZTE B860A（S812，jamyu-li 27.02 镜像默认） | 当前镜像默认值，仅对照 |
 
 查看镜像里有哪些 DTB：
 
@@ -70,7 +74,8 @@ ls /boot/dtb/ 2>/dev/null || ls /usr/lib/linux-image-*/ 2>/dev/null
 # 前置检查
 powershell -ExecutionPolicy Bypass -File .\scripts\01-pc-preflight.ps1 -ImagePath "D:\images\s802.img"
 
-# 写盘演练
+# 写盘（推荐）：balenaEtcher → Flash from file 选 image\...minimal.img → Select target 选 U 盘 → Flash
+# 写盘（备用脚本）演练
 powershell -ExecutionPolicy Bypass -File .\scripts\03-write-usb.ps1 -ImagePath "D:\images\s802.img"
 
 # 写盘（管理员；按提示输入 ERASE）

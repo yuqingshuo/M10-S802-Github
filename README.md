@@ -29,6 +29,8 @@
 ```
 M10-S802/
 ├── README.md                      ← 本文件
+├── image/                         ← 从 Release 下载后放置的写盘镜像（不提交到 Git）
+├── assets/                        ← aml_autoscript（03b -Apply 时自动复制到 U 盘 FAT 根目录）
 ├── docs/
 │   ├── 00-可行性与硬件评估.md     硬件规格、生态现状、三条路线对比、性能预期
 │   ├── 01-前置准备与检查清单.md   物料、ADB/root、备份、镜像获取与写盘
@@ -71,7 +73,7 @@ M10-S802/
 - 同名的 `.sha` 校验文件
 - 同名的 `.txt` 镜像说明文件
 
-镜像 SHA256：
+下载后请把三个文件放到仓库目录下的 `image\` 文件夹。镜像 SHA256：
 
 ```text
 b1a929b679c9901444705a5f9418f4254d5561cfa1360d88074cefd7b0219fda
@@ -89,11 +91,12 @@ b1a929b679c9901444705a5f9418f4254d5561cfa1360d88074cefd7b0219fda
                     powershell -ExecutionPolicy Bypass -File .\scripts\01b-inspect-image.ps1 -ImagePath <镜像>   # 只读体检：分区/FAT/aml_autoscript/DTB
 阶段 2  设备备份    powershell -ExecutionPolicy Bypass -File .\scripts\02b-pc-backup.ps1 -Box <盒子IP>
                     （等价手工：adb push scripts/02-device-backup.sh /data/local/tmp/ → adb shell su -c "sh ..." → adb pull）
-阶段 3  写 U 盘    powershell -ExecutionPolicy Bypass -File .\scripts\03-write-usb.ps1 -ImagePath <镜像>
-                   （默认演练；确认后加 -ConfirmWrite，按提示输入 ERASE）
+阶段 3  写 U 盘    【推荐】balenaEtcher：Flash from file 选 image\...minimal.img → 选 U 盘 → Flash（自动 Validate）
+                   【备用】powershell -ExecutionPolicy Bypass -File .\scripts\03-write-usb.ps1 -ImagePath <镜像>
+                           （默认演练；确认后加 -ConfirmWrite，按提示输入 ERASE）
 阶段 4  改 DTB     powershell -ExecutionPolicy Bypass -File .\scripts\03b-set-dtb.ps1 -List
-                   powershell -ExecutionPolicy Bypass -File .\scripts\03b-set-dtb.ps1 -Dtb meson8b-mxiii.dtb -Apply
-                   （安全改写 uEnv.ini/uEnv.txt 或复制 dtb.img，UTF-8 无 BOM + LF，并保留 .orig）
+                   powershell -ExecutionPolicy Bypass -File .\scripts\03b-set-dtb.ps1 -Dtb meson8-minix-neo-x8.dtb -Apply
+                   （优先 meson8-minix-neo-x8 → meson8m2-mxiii-plus → meson8b-* 兜底；安全改写 armbianEnv.txt/uEnv.ini/uEnv.txt 或复制 dtb.img，UTF-8 无 BOM + LF，并保留 .orig；-Apply 时自动补 aml_autoscript）
 阶段 5  牙签启动   断电 → 插盘 → 顶住 reset 孔 → 通电 → 5~7 秒后松开；看不清日志就接 TTL：
                    powershell -ExecutionPolicy Bypass -File .\scripts\07-serial-monitor.ps1 -Port COM3
 阶段 6  首次登录   ssh root@<盒子IP>（默认密码 1234，首次强制改密）

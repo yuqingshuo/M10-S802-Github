@@ -632,7 +632,7 @@ try {
         }
 
         # --- DTB files --------------------------------------------------------
-        $preferred = @("meson8b-mxiii.dtb", "meson8b-mxiii-plus.dtb", "meson8m2-mxiii-plus.dtb", "meson8b-mxq.dtb", "meson8b-ec100.dtb", "meson8b-odroidc1.dtb")
+        $preferred = @("meson8-minix-neo-x8.dtb", "meson8b-mxiii.dtb", "meson8m2-mxiii-plus.dtb", "meson8b-mxiii-plus.dtb", "meson8b-mxq.dtb", "meson8b-ec100.dtb", "meson8b-odroidc1.dtb")
         if ($null -ne $dtbDir) {
             $dtbEntries = @(Get-FatDirEntries -Info $bootFat -Fs $fs -DirCluster $dtbDir.Cluster -IsRoot $false)
             $dtbs = @($dtbEntries | Where-Object { -not $_.IsDir -and $_.Name -match '\.dtb$' })
@@ -642,14 +642,14 @@ try {
                 Write-Line ("DTB directory '$($dtbDir.Name)/' contains {0} .dtb file(s):" -f $dtbs.Count) "OK"
                 foreach ($d in ($dtbs | Sort-Object Name)) {
                     $mark = ""
-                    if ($d.Name -ieq "meson8b-mxiii.dtb") { $mark = "  <== preferred for S802" }
+                    if ($d.Name -ieq "meson8-minix-neo-x8.dtb") { $mark = "  <== PREFERRED (only mainline S802/meson8 board)" }
                     elseif ($preferred -contains $d.Name.ToLowerInvariant()) { $mark = "  <== candidate" }
                     elseif ($d.Name -match '^meson8') { $mark = "  <== meson8 family" }
                     Write-Line ("  {0} ({1}){2}" -f $d.Name, (Format-Size $d.Size), $mark)
                 }
-                $hasMxiii = @($dtbs | Where-Object { $_.Name -ieq "meson8b-mxiii.dtb" }).Count -gt 0
-                if (-not $hasMxiii) {
-                    Write-Line "meson8b-mxiii.dtb (preferred S802 DTB) is not in this image - pick the closest meson8b/meson8m2 file instead (03b-set-dtb.ps1 ranks them; for the B860A images try meson8m2-mxiii-plus.dtb first, then meson8b-mxq.dtb)." "WARN"
+                $hasPreferredDtb = @($dtbs | Where-Object { $_.Name -ieq "meson8-minix-neo-x8.dtb" }).Count -gt 0
+                if (-not $hasPreferredDtb) {
+                    Write-Line "meson8-minix-neo-x8.dtb (only mainline S802/meson8 board) is not in this image - for the B860A images try meson8m2-mxiii-plus.dtb (S812) first, then meson8b-mxq.dtb (S805 fallback); 03b-set-dtb.ps1 ranks them." "WARN"
                 }
             }
         } elseif ($hasDtbImg) {

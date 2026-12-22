@@ -15,15 +15,19 @@
   - 默认 root 密码 `1234`。**注意**：27.02 镜像 FAT 里**没有 `aml_autoscript`**（恢复模式靠它拉起 `s805_autoscript`），仓库 `aml_autoscript/` 里提供了该文件；本工具包已把它收进 `assets/aml_autoscript`，写盘后 `03b-set-dtb.ps1 ... -Apply` 会自动复制到 FAT 根目录。
   - **选 `*_with_wifi_*`**（支持板载 WiFi，不碰 eMMC）；**不要选 `*_with_emmc_*`**（那一版面向"装进 eMMC"，违背本工具包"Linux 只跑 U 盘"的原则）。
   - 2026-12-04 版（Armbian 27.02，内核 6.12.28）以 `.tar.xz` 发布（里面是 `.img`）；2026-07-07 版（26.08）是 `.img.xz`。本仓库的 `01b` / `03` 脚本两种都支持。
+  - **版本命名注意**：上游发布页的附件名带 `_with_wifi` / `_with_emmc`，但解压出来的 `.img` 名字里**没有**这一段（统一叫 `..._minimal.img`）。所以看 `.img` 文件名分不出是哪个包，要用包名、`.img.sha`（27.02 实测 `b1a929b6…fd7b0219fda`）和 `.img.txt`（里面 `Board: Aml-s812-b860a`、`Boot partition type: fat (200 MB)`）来核对。本目录 `image/` 里的 `.img` 就来自 `with_wifi` 的 bookworm 包（`with_wifi` 包内 `.img.sha` = `b1a929b6…`）。
+  - **信任边界**：这是个人小仓库（jamyu-li，2026-12 发布，star/fork 很少）用 Armbian build 框架出的非官方包。SHA256 对得上只说明文件与发布页一致、传输没坏，**不代表镜像经过审计**。先只读跑 `01-pc-preflight.ps1` / `01b-inspect-image.ps1`，备份好原机再写盘；Cloudflare token、SSH 私钥不要贴进聊天或提交到任何仓库。
 
   | 文件（20261204） | 大小 | SHA256 |
   |---|---|---|
   | `Armbian-unofficial_27.02.0-trunk_Aml-s812-b860a_bookworm_current_6.12.28_minimal_with_wifi.tar.xz` | 336 MB | `71851b150212355d5e965b9867b0974ffe9c77a679351b83437cc4e74cf56257` |
   | `Armbian-unofficial_27.02.0-trunk_Aml-s812-b860a_trixie_current_6.12.28_minimal_with_wifi.tar.xz` | 347 MB | `094ccab1e59bd73a65f7369c91ea0d947561c0b5a4ab30a40efc7891330179ee` |
 
-  > 这两个 SHA256 来自 GitHub Releases API 的 `digest` 字段（2026-12-22 查询）。下载后先 `certutil -hashfile <文件> SHA256` 核对，再跑 `01b-inspect-image.ps1`。
+  > 这两个 SHA256 来自 GitHub Releases API 的 `digest` 字段（2026-12-22 查询），是 `.tar.xz` 的 hash。下载后先 `certutil -hashfile <文件> SHA256` 核对，再跑 `01b-inspect-image.ps1`。
 
-  - **重要提醒（板级差异）**：这是 B860A 的 DTB（默认 `meson8m2-b860a.dtb`，由 `armbianEnv.txt` 里的 `dtb_file=/dtb/...` 选择；`03b-set-dtb.ps1` 已支持直接改这个文件），不是 M10 的。27.02 镜像 `dtb/` 实际只有：`meson6-atv1200`、`meson8-minix-neo-x8`、`meson8b-ec100`、`meson8b-mxq`、`meson8b-odroidc1`、`meson8b-onecloud`、`meson8m2-b860a`、`meson8m2-mxiii-plus`（没有 `meson8b-mxiii.dtb`）。写盘后用 `03b-set-dtb.ps1 -List` 确认，再按 `meson8m2-mxiii-plus.dtb`（MXIII Plus，S812 电视盒，最接近）→ `meson8b-mxq.dtb` → `meson8b-ec100.dtb` → `meson8b-odroidc1.dtb` 的顺序试。网口 PHY、指示灯、红外不一定一次匹配，先求"能进系统 + 网口通 + SSH 上得去"。
+  - **重要提醒（板级差异）**：这是 B860A 的 DTB（默认 `meson8m2-b860a.dtb`，由 `armbianEnv.txt` 里的 `dtb_file=/dtb/...` 选择；`03b-set-dtb.ps1` 已支持直接改这个文件），不是 M10 的。27.02 镜像 `dtb/` 实际只有：`meson6-atv1200`、`meson8-minix-neo-x8`、`meson8b-ec100`、`meson8b-mxq`、`meson8b-odroidc1`、`meson8b-onecloud`、`meson8m2-b860a`、`meson8m2-mxiii-plus`（没有老命名 `meson8b-mxiii.dtb`）。
+  - **DTB 命名先理清**：Amlogic 里 S802 = **Meson8**（`meson8-*`），S812 = **Meson8m2**（`meson8m2-*`），S805 = **Meson8b**（`meson8b-*`）。主线 6.12 里唯一的 S802 板子是 **`meson8-minix-neo-x8.dtb`**（Minix Neo X8，meson8），所以它排第一；`meson8b-*` 是 S805 的板子（`meson8b-mxq` 是 S805 电视盒），只能兜底。写盘后用 `03b-set-dtb.ps1 -List` 确认，再按 **`meson8-minix-neo-x8.dtb` → `meson8m2-mxiii-plus.dtb`（S812 电视盒，硬件最接近）→ `meson8b-mxq.dtb` → `meson8b-ec100.dtb` → `meson8b-odroidc1.dtb`** 的顺序试。网口 PHY、指示灯、红外不一定一次匹配，先求"能进系统 + 网口通 + SSH 上得去"。
+  - **核心未知项（只能真机验证）**：M10 原厂 u-boot 在 recovery 下认不认 U 盘、会不会执行 `aml_autoscript`、哪个 DTB 能让网口起来——这些仓库作者也声明"无法在没有真机的情况下端到端验证"。强烈建议备一根 **CH340G 等 USB-TTL 串口线**（3.3V 电平），接 GND/TX/RX，115200 8N1，用 `scripts/07-serial-monitor.ps1 -Port COMx` 看日志；没有串口就只能靠网口灯 + 路由器 DHCP 列表 + HDMI 盲试。
 
 - **老 Aml-s812 镜像（2020 年，5.6/5.8 内核，如 `Armbian_20.05.3_Aml-s812_buster_legacy_5.6.0`）**：只在社区转存里出现——Armbian 论坛、恩山/right.com.cn、ZNDS、4pda、网盘分享。链接失效快、文件来源杂，下载后**必须**过一遍 `01b-inspect-image.ps1` 再写盘。
 
@@ -98,13 +102,15 @@ ssh root@192.168.x.x
 
 **S802 候选 DTB**（以镜像 `dtb/` 目录里实际存在的文件为准）：
 
-| 优先级 | 文件名（常见命名） | 说明 |
-|---|---|---|
-| 1 | `meson8b-mxiii.dtb` | Tronsmart MXIII（S802），最接近的公开设备树 |
-| 2 | `meson8b-mxiii-plus.dtb` | MXIII Plus 是 S812（meson8m2），可能能启动但外设不对 |
-| 3 | `meson8b-ec100.dtb` | Endless EC-100（S805），仅作兜底 |
-| 4 | `meson8b-odroidc1.dtb` | ODROID-C1（S805），仅作兜底 |
-| 5 | `meson8_mxiii.dtb` / `meson8_k200b_*.dtb` / `meson8m2_*.dtb` | 老镜像里的旧命名，逐个试 |
+| 优先级 | 文件名（主线 6.12 实际命名） | 说明 | 27.02 镜像里有？ |
+|---|---|---|---|
+| 1 | `meson8-minix-neo-x8.dtb` | Minix Neo X8（**S802 / meson8**），主线里唯一的 S802 板，首选 | ✅ 有 |
+| 2 | `meson8m2-mxiii-plus.dtb` | MXIII Plus（S812 / meson8m2），电视盒硬件最接近，能启动但外设/时钟可能不匹配 | ✅ 有 |
+| 3 | `meson8b-mxq.dtb` | MXQ（S805 / meson8b）电视盒，仅兜底 | ✅ 有 |
+| 4 | `meson8b-ec100.dtb` | Endless EC-100（S805），仅兜底 | ✅ 有 |
+| 5 | `meson8b-odroidc1.dtb` | ODROID-C1（S805），仅兜底 | ✅ 有 |
+| — | `meson8b-mxiii.dtb` / `meson8b-mxiii-plus.dtb` | 老版 balbes150 Aml-s812 镜像的旧命名（S802/S812），老镜像里见到可试 | ❌ 无（主线已改名/移除） |
+| — | `meson8m2-b860a.dtb` | 当前镜像默认值（B860A 专用），M10 上仅作对照基线 | ✅ 有（默认） |
 
 **判断 DTB 是否"基本可用"**：
 
