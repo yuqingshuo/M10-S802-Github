@@ -63,6 +63,24 @@ M10-S802/
 
 ---
 
+## 镜像下载
+
+本仓库的 [v1.0.0 Release](https://github.com/yuqingshuo/M10-S802-Github/releases/tag/v1.0.0) 提供以下附件：
+
+- `Armbian-unofficial_27.02.0-trunk_Aml-s812-b860a_bookworm_current_6.12.28_minimal.img`（1.7 GB）
+- 同名的 `.sha` 校验文件
+- 同名的 `.txt` 镜像说明文件
+
+镜像 SHA256：
+
+```text
+b1a929b679c9901444705a5f9418f4254d5561cfa1360d88074cefd7b0219fda
+```
+
+镜像超过 GitHub 普通仓库单文件 100 MB 的限制，因此作为 Release 附件发布。下载后请先核对 SHA256，再执行 `scripts/01b-inspect-image.ps1` 检查镜像。
+
+---
+
 ## 快速开始（按顺序）
 
 ```text
