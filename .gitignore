@@ -1,0 +1,11 @@
+# Large flashable images are distributed as GitHub Release assets rather than
+# committed to the repository. GitHub rejects individual repository files over
+# 100 MB.
+/Armbian-unofficial_*/
+
+# Generated local inspection/serial reports can contain machine-specific paths.
+/reports/*
+!/reports/.gitkeep
+
+# Internal working notes are not part of the public toolkit.
+/notes/

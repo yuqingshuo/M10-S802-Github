@@ -1,0 +1,25 @@
+# =============================================================================
+# systemd unit + timer: run the M10 health check every 15 minutes and keep
+# the output in the journal (no log file growth on the USB drive).
+#
+# Install:
+#   sudo cp config/m10-healthcheck.service /etc/systemd/system/
+#   sudo cp config/m10-healthcheck.timer   /etc/systemd/system/
+#   sudo cp scripts/06-healthcheck.sh /usr/local/sbin/m10-healthcheck.sh
+#   sudo chmod 755 /usr/local/sbin/m10-healthcheck.sh
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now m10-healthcheck.timer
+#
+# View results:
+#   journalctl -u m10-healthcheck -n 50 --no-pager
+# =============================================================================
+
+[Unit]
+Description=M10 health check
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/m10-healthcheck.sh
+Nice=10
+IOSchedulingClass=idle

@@ -1,0 +1,49 @@
+# =============================================================================
+# Cloudflare Tunnel - locally-managed configuration example
+# =============================================================================
+# Use this file with:  sudo bash scripts/05-cloudflared-setup.sh --config <this file>
+#
+# When do you need this?
+#   Only for a LOCALLY-managed tunnel (created with `cloudflared tunnel create`).
+#   If you created the tunnel in the Cloudflare Zero Trust dashboard and got a
+#   token starting with "eyJ...", you do NOT need this file - use --token-file.
+#
+# Before use:
+#   1. Replace the tunnel UUID below with your own.
+#   2. Copy the credentials JSON to /etc/cloudflared/<TUNNEL-UUID>.json
+#      and chmod 600 it.
+#   3. Replace the hostname and the local service address.
+#   4. Make sure the hostname has a CNAME to <TUNNEL-UUID>.cfargotunnel.com
+#      (the dashboard does this automatically for dashboard tunnels).
+# =============================================================================
+
+tunnel: 00000000-0000-0000-0000-000000000000
+credentials-file: /etc/cloudflared/00000000-0000-0000-0000-000000000000.json
+
+# Transport protocol. "http2" uses TCP 443 and is much more reliable than QUIC
+# (UDP 7844) on Chinese residential broadband. The setup script also writes a
+# systemd drop-in for this value.
+protocol: http2
+
+# Optional: keep logs small on a 1 GB box.
+loglevel: info
+metrics: 127.0.0.1:20241
+
+ingress:
+  # Public hostname -> nginx listening on localhost only.
+  - hostname: app.example.com
+    service: http://127.0.0.1:8080
+    originRequest:
+      connectTimeout: 10s
+      noTLSVerify: false
+
+  # Optional second hostname for a local API.
+  # - hostname: api.example.com
+  #   service: http://127.0.0.1:3000
+
+  # Optional: SSH through the tunnel (requires cloudflared + Access on the client).
+  # - hostname: ssh.example.com
+  #   service: ssh://127.0.0.1:22
+
+  # Catch-all: everything else returns 404.
+  - service: http_status:404
